@@ -115,7 +115,10 @@
       var IS_IOS_DEVICE = /iP(hone|ad|od)/i.test(UA) ||
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       var IS_MOBILE_DEVICE = IS_IOS_DEVICE || /Android|Mobile|Silk|Kindle/i.test(UA);
-      if (IS_MOBILE_DEVICE) {
+      if (IS_IOS_DEVICE) {
+        // Keep iOS Safari at 1.0 DPR so 8th Wall SLAM + Volumetric Fog + Bloom stay smooth without tracking stutter.
+        config.devicePixelRatio = 1.0;
+      } else if (IS_MOBILE_DEVICE) {
         config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 1.25);
       }
 
