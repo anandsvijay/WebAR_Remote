@@ -40,7 +40,7 @@
       <div class="webar-card">
         <img class="webar-logo" src="TemplateData/logo.svg" alt="Logo">
         <h1 class="webar-title">AR_Interior</h1>
-        <p class="webar-subtitle">Point your camera at a flat surface to place and interact with 3D objects.</p>
+        <p class="webar-subtitle">Tap Start AR to step inside the room and explore using the joystick.</p>
         <button id="enterar" class="webar-start-btn" type="button" disabled>Start AR</button>
         <p id="webar-unsupported" class="webar-notice">WebAR is not supported on this browser. Please open this page over HTTPS on a mobile browser (Android or iOS 16.4+).</p>
       </div>
@@ -69,50 +69,10 @@
             return origRequestSession(mode, options).then(function (session) {
               var landing = document.getElementById('webar-landing');
               if (mode === 'immersive-ar') {
-                var fallingBackToSlam = false;
-                var triggerFallback = function (reasonErr) {
-                  if (fallingBackToSlam) return;
-                  fallingBackToSlam = true;
-                  var launchFallback = function () {
-                    setTimeout(function () {
-                      if (typeof window.__webarTrySlamFallback === 'function') {
-                        window.__webarTrySlamFallback(reasonErr);
-                      }
-                    }, 0);
-                  };
-                  try {
-                    var endPromise = session.end();
-                    if (endPromise && typeof endPromise.then === 'function') {
-                      endPromise.then(launchFallback, launchFallback);
-                    } else {
-                      launchFallback();
-                    }
-                  } catch (e) {
-                    launchFallback();
-                  }
-                };
-
-                if (typeof session.requestHitTestSource !== 'function') {
-                  triggerFallback(new Error('WebXR hit-test is not supported on this browser.'));
-                  return session;
-                }
-
-                var origReqHit = session.requestHitTestSource.bind(session);
-                session.requestHitTestSource = function (hitOptions) {
-                  return origReqHit(hitOptions).catch(function (hitErr) {
-                    if (typeof window.__webarCanUseSlamFallback === 'function' && window.__webarCanUseSlamFallback()) {
-                      triggerFallback(hitErr);
-                    }
-                    throw hitErr;
-                  });
-                };
-
                 if (landing) {
                   landing.classList.add('is-hidden');
                   session.addEventListener('end', function () {
-                    if (!fallingBackToSlam) {
-                      landing.classList.remove('is-hidden');
-                    }
+                    landing.classList.remove('is-hidden');
                   });
                 }
               }
